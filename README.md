@@ -108,4 +108,4 @@ jobdekho-ai-job-finder/
 ## Author
 
 **Dhaneshwari Bhujade** — B.Tech Electronics Engineering, Yashwantrao Chavan College of Engineering, Nagpur
-GitHub: `ADD_LINK` &nbsp;|&nbsp; LinkedIn: `ADD_LINK`
+GitHub: `(https://github.com/dhaneshwari-ctrl/jobDekho-AI-Job-Finder-for-Freshers-n8n-.git)` &nbsp;|&nbsp;
