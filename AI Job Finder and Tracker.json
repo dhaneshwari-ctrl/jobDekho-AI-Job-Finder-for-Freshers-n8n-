@@ -1,0 +1,1470 @@
+{
+  "name": "AI Job Finder and Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "jobDekho",
+        "formDescription": "Sign in with your email and a password (new here? just choose a password and we create your account), then tell us what you are looking for. We email you the best matching jobs and show them here.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Job Title or Description",
+              "fieldType": "textarea",
+              "placeholder": "e.g. ECE fresher interested in chip design",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Skills",
+              "fieldType": "textarea",
+              "placeholder": "e.g. Verilog, C, Python, digital electronics",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Location",
+              "placeholder": "e.g. Bangalore, India (or Remote)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Experience Level",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Fresher"
+                  },
+                  {
+                    "option": "Junior (0-2 years)"
+                  },
+                  {
+                    "option": "Mid (3-5 years)"
+                  },
+                  {
+                    "option": "Senior (5+ years)"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "Your login and where to send the results",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Password",
+              "fieldType": "password",
+              "placeholder": "Your jobDekho password",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "jobdekho"
+        }
+      },
+      "id": "af292a96-60e0-43a2-8990-630f3d9a3daa",
+      "name": "Job Search Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        96
+      ],
+      "webhookId": "462b9812-92e2-4c81-82de-e89fb1881cb1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gfZM4ka56HayL4Dk",
+          "cachedResultName": "jobdekho_users"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ String($json.Email).trim().toLowerCase() }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "11111111-aaaa-4aaa-8aaa-000000000001",
+      "name": "Get User",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        320
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Job Search Form').first().json;\nconst email = String(f['Email']).trim().toLowerCase();\nconst hash = require('crypto').createHash('sha256').update(email + ':' + f['Password']).digest('hex');\nconst u = $input.all().map((i) => i.json).find((j) => j.email);\nif (u && u.password_hash !== hash) return [{ json: { ok: false } }];\nreturn [{ json: { ok: true, email: email, password_hash: hash, created_at: u ? u.created_at : new Date().toISOString() } }];"
+      },
+      "id": "11111111-aaaa-4aaa-8aaa-000000000002",
+      "name": "Check Login",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11111111-aaaa-4aaa-8aaa-000000000003",
+      "name": "Login OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        720,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gfZM4ka56HayL4Dk",
+          "cachedResultName": "jobdekho_users"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ $json.email }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.email }}",
+            "password_hash": "={{ $json.password_hash }}",
+            "created_at": "={{ $json.created_at }}"
+          },
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "password_hash",
+              "displayName": "password_hash",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11111111-aaaa-4aaa-8aaa-000000000005",
+      "name": "Save User",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Job interest: {{ $('Job Search Form').first().json['Job Title or Description'] }}\nSkills: {{ $('Job Search Form').first().json['Skills'] }}\nLocation: {{ $('Job Search Form').first().json['Location'] }}\nExperience level: {{ $('Job Search Form').first().json['Experience Level'] }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You convert a job seeker request into clean job-search keywords. Expand broad terms (for example \"ECE fresher\" becomes VLSI, embedded, hardware, verification). Return: search_query = the single best 1-2 word job search term; keywords = 4-8 role/domain keywords; skills = a cleaned, deduplicated list of the candidate skills including obvious closely related skills. Do not include experience level or location words in keywords."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "b23ee98b-d197-4b15-8c82-763bc865cccb",
+      "name": "Extract Search Keywords",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        800,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "d8907432-6174-47d6-aeb3-d9d7c22a26a6",
+      "name": "Keywords Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        816,
+        448
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"search_query\": \"embedded\",\n  \"keywords\": [\"VLSI\", \"embedded\", \"hardware\", \"verification\"],\n  \"skills\": [\"Verilog\", \"C\", \"Python\", \"digital design\"]\n}"
+      },
+      "id": "afa8e17d-7c06-43f4-9b92-6a35ffe7cf8a",
+      "name": "Keywords Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        944,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "<div style=\"font-family:Arial,sans-serif;max-width:520px;margin:60px auto;text-align:center\"><h1>jobDekho</h1><h2>Sign in failed</h2><p>That email already has an account and the password does not match. Go back and try again.</p></div>"
+      },
+      "id": "11111111-aaaa-4aaa-8aaa-000000000004",
+      "name": "Wrong Password Page",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.4,
+      "position": [
+        944,
+        416
+      ],
+      "webhookId": "7396763f-d07d-4760-9b3a-609d977b0199"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "search_query",
+              "value": "={{ $json.output.search_query }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "keywords",
+              "value": "={{ $json.output.keywords }}",
+              "type": "array"
+            },
+            {
+              "id": "a3",
+              "name": "skills",
+              "value": "={{ $json.output.skills }}",
+              "type": "array"
+            },
+            {
+              "id": "a4",
+              "name": "location",
+              "value": "={{ $('Job Search Form').item.json['Location'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "experience",
+              "value": "={{ $('Job Search Form').item.json['Experience Level'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a6",
+              "name": "email",
+              "value": "={{ $('Job Search Form').item.json['Email'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "54390023-6580-474e-ad0b-cec1aa0169dc",
+      "name": "Prepare Search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1328,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ \"https://remotive.com/api/remote-jobs?limit=100&search=\" + encodeURIComponent($json.search_query) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "52cabab3-7f05-4503-85d2-fb88832ce2ac",
+      "name": "Fetch Remotive",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1552,
+        224
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ \"https://jobicy.com/api/v2/remote-jobs?count=50&tag=\" + encodeURIComponent($json.search_query) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "29d3bb10-3fc5-4a06-8a62-5af1c0655c3e",
+      "name": "Fetch Jobicy",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1552,
+        416
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://www.arbeitnow.com/api/job-board-api",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "0ae9d0ba-4be4-4b95-a4b1-71eec1610a80",
+      "name": "Fetch Arbeitnow",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1552,
+        608
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ \"https://www.themuse.com/api/public/jobs?page=1&level=\" + encodeURIComponent($json.experience === \"Fresher\" || $json.experience.indexOf(\"Junior\") === 0 ? \"Entry Level\" : ($json.experience.indexOf(\"Mid\") === 0 ? \"Mid Level\" : \"Senior Level\")) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "bd2fe02d-763b-4dd1-a0ff-73428bc800e6",
+      "name": "Fetch The Muse",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1552,
+        800
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1aqDXySdE80sxX7xnu2b9YT5KmxpbaK5I8U7HLE8mou8",
+          "mode": "list",
+          "cachedResultName": "Ai job trackker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aqDXySdE80sxX7xnu2b9YT5KmxpbaK5I8U7HLE8mou8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Tracker"
+        },
+        "options": {}
+      },
+      "id": "a4c63b95-db2b-4941-9961-ec4b1bebc817",
+      "name": "Read Tracker",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1552,
+        992
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "dMm1fFYCttMKDwCq",
+          "name": "Google Sheets account 2"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "id": "bad958c3-518a-46c9-b3df-e9c9c9682da0",
+      "name": "Merge Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        1776,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Prepare Search').first().json;\nconst MAX_AGE_DAYS = 30;\nconst cutoff = Date.now() - MAX_AGE_DAYS * 86400000;\nconst grab = (name) => { try { return $(name).all().map((i) => i.json); } catch (e) { return []; } };\nconst strip = (h) => String(h || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\\s+/g, ' ').trim();\n\nconst jobs = [];\nfor (const r of grab('Fetch Remotive')) for (const j of (r.jobs || [])) jobs.push({ source: 'Remotive', ext: j.id, title: j.title, company: j.company_name, location: j.candidate_required_location || 'Remote', url: j.url, posted: j.publication_date, description: strip(j.description), tags: j.tags || [] });\nfor (const r of grab('Fetch Jobicy')) for (const j of (r.jobs || [])) jobs.push({ source: 'Jobicy', ext: j.id, title: j.jobTitle, company: j.companyName, location: Array.isArray(j.jobGeo) ? j.jobGeo.join(', ') : (j.jobGeo || 'Remote'), url: j.url, posted: j.pubDate, description: strip(j.jobDescription || j.jobExcerpt), tags: [] });\nfor (const r of grab('Fetch Arbeitnow')) for (const j of (r.data || [])) jobs.push({ source: 'Arbeitnow', ext: j.slug, title: j.title, company: j.company_name, location: (j.location || '') + (j.remote ? ' Remote' : ''), url: j.url, posted: j.created_at ? j.created_at * 1000 : null, description: strip(j.description), tags: j.tags || [] });\nfor (const r of grab('Fetch The Muse')) for (const j of (r.results || [])) jobs.push({ source: 'The Muse', ext: j.id, title: j.name, company: j.company ? j.company.name : '', location: (j.locations || []).map((l) => l.name).join(', ') || 'Flexible / Remote', url: j.refs ? j.refs.landing_page : '', posted: j.publication_date, description: strip(j.contents), tags: (j.categories || []).map((c) => c.name) });\n\nconst seen = new Set();\nfor (const t of grab('Read Tracker')) { if (t.job_id) seen.add(String(t.job_id)); if (t.url) seen.add(String(t.url)); }\n\nconst terms = [].concat(ctx.keywords || [], ctx.skills || []).map((t) => String(t).toLowerCase()).filter(Boolean);\nconst exp = String(ctx.experience || '');\nconst maxYears = exp === 'Fresher' ? 1 : exp.indexOf('Junior') === 0 ? 2 : exp.indexOf('Mid') === 0 ? 5 : 99;\nconst rejectSenior = maxYears <= 2;\nconst seniorRe = /\\b(senior|sr\\.?|lead|principal|manager|head of|director|staff|architect|vp)\\b/i;\nconst yearsRe = /(\\d{1,2})\\s*\\+?\\s*(?:years?|yrs)[^.]{0,30}experience/i;\nconst loc = String(ctx.location || '').toLowerCase().trim();\nconst anyLoc = !loc || /^(any|anywhere|remote|worldwide)$/.test(loc);\n\nconst dedupe = new Set();\nconst out = [];\nconst st = { fetched: jobs.length, already_sent: 0, duplicates: 0, too_old: 0, too_senior: 0, wrong_location: 0, no_skill_match: 0 };\nfor (const j of jobs) {\n  if (!j.title || !j.url) continue;\n  j.job_id = j.source + ':' + (j.ext || j.url);\n  if (seen.has(j.job_id) || seen.has(j.url)) { st.already_sent++; continue; }\n  const key = (j.title + '|' + j.company).toLowerCase().replace(/[^a-z0-9|]/g, '');\n  if (dedupe.has(key) || dedupe.has(j.url)) { st.duplicates++; continue; }\n  const ts = j.posted ? new Date(j.posted).getTime() : NaN;\n  if (!isNaN(ts) && ts < cutoff) { st.too_old++; continue; }\n  if (rejectSenior && seniorRe.test(j.title)) { st.too_senior++; continue; }\n  const m = yearsRe.exec(j.description);\n  if (m && Number(m[1]) > maxYears) { st.too_senior++; continue; }\n  const jl = String(j.location || '').toLowerCase();\n  if (!anyLoc && jl.indexOf(loc) === -1 && !/remote|anywhere|worldwide|global/.test(jl)) { st.wrong_location++; continue; }\n  const text = (j.title + ' ' + j.tags.join(' ') + ' ' + j.description).toLowerCase();\n  const titleText = j.title.toLowerCase();\n  let hits = 0;\n  for (const t of terms) { if (text.indexOf(t) !== -1) hits += 1; if (titleText.indexOf(t) !== -1) hits += 2; }\n  if (terms.length && hits === 0) { st.no_skill_match++; continue; }\n  dedupe.add(key); dedupe.add(j.url);\n  out.push({ job_id: j.job_id, source: j.source, title: j.title, company: j.company || 'Unknown', location: j.location, url: j.url, posted_at: isNaN(ts) ? '' : new Date(ts).toISOString(), description: j.description.slice(0, 1500), hits: hits, ts: isNaN(ts) ? 0 : ts });\n}\nif (!out.length) {\nconst failed = [];\nfor (const n of ['Fetch Remotive', 'Fetch Jobicy', 'Fetch Arbeitnow', 'Fetch The Muse']) { for (const i of grab(n)) { if (i.json && i.json.error) { failed.push(n.replace('Fetch ', '')); break; } } }\nreturn [{ json: { no_jobs: true, stats: st, failed_sources: failed } }];\n}\nout.sort((a, b) => b.hits - a.hits || b.ts - a.ts);\nreturn out.slice(0, 30).map((j) => ({ json: j }));"
+      },
+      "id": "b4987785-9d31-4500-bbc5-152d9eae63a5",
+      "name": "Clean Jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1856,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.no_jobs ? \"none\" : \"jobs\" }}",
+              "rightValue": "jobs",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11111111-aaaa-4aaa-8aaa-000000000006",
+      "name": "Any Jobs Left?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2080,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Candidate skills: {{ $('Prepare Search').first().json.skills.join(', ') }}\nCandidate target: {{ $('Prepare Search').first().json.keywords.join(', ') }}\nExperience level: {{ $('Prepare Search').first().json.experience }}\n\nJob id: {{ $json.job_id }}\nTitle: {{ $json.title }}\nCompany: {{ $json.company }}\nLocation: {{ $json.location }}\nDescription: {{ $json.description }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a recruiter. Compare the job with the candidate skills and experience level. Return job_id exactly as given, match_score as an integer 0-100 (100 = perfect fit; penalise roles above the candidate experience level), matching_skills and missing_skills (skills the job needs that the candidate lacks), a one-line reason, and a short 1-2 sentence summary of the role."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "196bf6ba-0ab6-459c-b386-71cbd79b3cdd",
+      "name": "Score Job Match",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2880,
+        32
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "cf9a85f2-f986-4d0f-9c09-d80b226c74c1",
+      "name": "Scoring Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2896,
+        256
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"job_id\": \"Remotive:12345\",\n  \"match_score\": 78,\n  \"matching_skills\": [\"Verilog\", \"C\"],\n  \"missing_skills\": [\"UVM\"],\n  \"reason\": \"Entry-level RTL role that fits the candidate's digital design skills.\",\n  \"summary\": \"Two-sentence plain summary of the role.\"\n}"
+      },
+      "id": "bfe44242-ce2c-45ef-b989-b8b5d64ac6ba",
+      "name": "Score Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        3024,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const byId = {};\nfor (const i of $('Clean Jobs').all()) byId[i.json.job_id] = i.json;\nconst out = [];\nfor (const i of $input.all()) {\n  const s = i.json.output;\n  if (!s || !byId[s.job_id]) continue;\n  const j = byId[s.job_id];\n  out.push({ json: {\n    job_id: j.job_id, source: j.source, title: j.title, company: j.company, location: j.location, url: j.url, posted_at: j.posted_at,\n    match_score: Number(s.match_score) || 0,\n    matching_skills: s.matching_skills || [], missing_skills: s.missing_skills || [],\n    reason: s.reason || '', summary: s.summary || '',\n  } });\n}\nreturn out.length ? out : [{ json: {} }];"
+      },
+      "id": "2605dd20-2096-4a3c-8d2a-fe1bd4371f22",
+      "name": "Combine Scores",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3232,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst jobs = $input.all().map((i) => i.json).filter((j) => j.job_id && Number(j.match_score) >= 50).sort((x, y) => y.match_score - x.match_score).slice(0, 10);\nif (!jobs.length) return [{ json: { no_jobs: true, reason_text: 'Matching jobs were found, but none scored 50 out of 100 or higher against your skills and experience level, so none were good enough to recommend.' } }];\nlet html = '<div style=\"font-family:Arial,sans-serif;max-width:680px;margin:auto\">';\nhtml += '<h2>Your top ' + jobs.length + ' job matches</h2>';\njobs.forEach((j, idx) => {\n  const color = j.match_score >= 75 ? '#1a7f37' : (j.match_score >= 60 ? '#b08800' : '#666');\n  html += '<div style=\"border:1px solid #ddd;border-radius:8px;padding:14px;margin:12px 0\">';\n  html += '<div style=\"font-size:16px\"><b>' + (idx + 1) + '. ' + esc(j.title) + '</b></div>';\n  html += '<div>' + esc(j.company) + ' &middot; ' + esc(j.location) + '</div>';\n  html += '<div style=\"margin:6px 0\"><span style=\"background:' + color + ';color:#fff;border-radius:4px;padding:2px 8px\">Match ' + esc(j.match_score) + '/100</span></div>';\n  html += '<p style=\"margin:6px 0\">' + esc(j.summary) + '</p>';\n  html += '<p style=\"margin:6px 0;color:#444\"><i>' + esc(j.reason) + '</i></p>';\n  html += '<p style=\"margin:6px 0\"><b>Missing skills:</b> ' + (j.missing_skills.length ? esc(j.missing_skills.join(', ')) : 'None') + '</p>';\n  html += '<a href=\"' + esc(j.url) + '\" style=\"display:inline-block;background:#0b5fff;color:#fff;padding:8px 14px;border-radius:5px;text-decoration:none\">Apply</a>';\n  html += '</div>';\n});\nhtml += '</div>';\nreturn [{ json: { no_jobs: false, subject: 'Your top ' + jobs.length + ' job matches', html: html, jobs: jobs } }];"
+      },
+      "id": "34a6e5ce-42f9-470d-862c-38a30443f6a6",
+      "name": "Build Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3184,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.no_jobs }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11111111-aaaa-4aaa-8aaa-000000000008",
+      "name": "No Matches?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2464,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Search: {{ $('Job Search Form').first().json['Job Title or Description'] }}\nSkills: {{ $('Job Search Form').first().json['Skills'] }}\nLocation: {{ $('Job Search Form').first().json['Location'] }}\nExperience level: {{ $('Job Search Form').first().json['Experience Level'] }}\n\nFacts about why nothing matched: {{ $json.reason_text }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You write a short, kind, plain-text reply (max 90 words) for a job seeker whose search returned no suitable jobs on the jobDekho site. Explain the real reason using only the facts given, then give 2-3 concrete tips for changing the search (broader title, more skills, other location, or trying again later). No greeting line, no markdown, no HTML."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "11111111-aaaa-4aaa-8aaa-00000000000a",
+      "name": "Write No Jobs Message",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        3056,
+        32
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "11111111-aaaa-4aaa-8aaa-000000000009",
+      "name": "Reply Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        3136,
+        256
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst fallback = $('No Matches?').first().json.reason_text;\nconst text = ($json.text && String($json.text).trim()) || fallback;\nconst html = '<div style=\"font-family:Arial,sans-serif;max-width:680px;margin:auto\"><h2>No jobs matched your search</h2><p>' + esc(text).split(String.fromCharCode(10)).join('<br>') + '</p></div>';\nreturn [{ json: { no_jobs: true, subject: 'jobDekho: no jobs matched your search', html: html } }];"
+      },
+      "id": "11111111-aaaa-4aaa-8aaa-00000000000b",
+      "name": "Format No Jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3408,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const j = $input.first().json;\nconst email = $('Prepare Search').first().json.email;\nconst page = '<div style=\"font-family:Arial,sans-serif;max-width:720px;margin:30px auto\"><h1 style=\"color:#0b5fff\">jobDekho</h1><p style=\"color:#666\">Results for ' + email + ' (a copy was also emailed to you)</p>' + j.html + '</div>';\nreturn [{ json: { email: email, status: j.no_jobs ? 'no_jobs' : 'found', subject: j.subject, html: j.html, page_html: page, searched_at: new Date().toISOString() } }];"
+      },
+      "id": "11111111-aaaa-4aaa-8aaa-00000000000c",
+      "name": "Compose Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3632,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Prepare Search').first().json.email }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "8ddb0d1a-69bf-42a0-8a6f-abee457930b6",
+      "name": "Send Job Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3408,
+        128
+      ],
+      "webhookId": "e60d73b4-4a89-4375-82ba-85cae97ebc48",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "cJXaF8oS7k0Psoue",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "bq0l0rp7DHitsHAg",
+          "cachedResultName": "jobdekho_results"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Compose Reply').first().json.email }}",
+            "status": "={{ $('Compose Reply').first().json.status }}",
+            "subject": "={{ $('Compose Reply').first().json.subject }}",
+            "message_html": "={{ $('Compose Reply').first().json.html }}",
+            "searched_at": "={{ $('Compose Reply').first().json.searched_at }}"
+          },
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message_html",
+              "displayName": "message_html",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "searched_at",
+              "displayName": "searched_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11111111-aaaa-4aaa-8aaa-00000000000d",
+      "name": "Save Result",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3584,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "={{ $('Compose Reply').first().json.page_html }}"
+      },
+      "id": "11111111-aaaa-4aaa-8aaa-00000000000e",
+      "name": "Show Results Page",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.4,
+      "position": [
+        3808,
+        128
+      ],
+      "webhookId": "97557ae4-ac47-49b0-9ad2-75e4f68cc88e"
+    },
+    {
+      "parameters": {
+        "jsCode": "const to = $('Prepare Search').first().json.email;\nconst now = new Date().toISOString();\nlet top = [];\ntry { top = ($('Build Email').first().json.jobs || []).map((j) => ({ json: j })); } catch (e) { return []; }\nreturn top.filter((i) => i.json.job_id).map((i) => ({ json: {\n  job_id: i.json.job_id, title: i.json.title, company: i.json.company, location: i.json.location,\n  url: i.json.url, source: i.json.source, posted_at: i.json.posted_at, match_score: i.json.match_score,\n  missing_skills: i.json.missing_skills.join(', '), emailed_to: to, emailed_at: now,\n} }));"
+      },
+      "id": "8b390d0b-9fd2-4b3b-87b8-5868d2225a57",
+      "name": "Build Tracker Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3632,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1aqDXySdE80sxX7xnu2b9YT5KmxpbaK5I8U7HLE8mou8",
+          "mode": "list",
+          "cachedResultName": "Ai job trackker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aqDXySdE80sxX7xnu2b9YT5KmxpbaK5I8U7HLE8mou8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Tracker"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "b1a791b9-7d5a-4778-b93b-4ffa128f8501",
+      "name": "Log to Tracker",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3856,
+        128
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "dMm1fFYCttMKDwCq",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $json.stats || {};\nconst failed = $json.failed_sources || [];\nconst ctx = $('Prepare Search').first().json;\nconst p = ['We checked ' + (s.fetched || 0) + ' open listings from the job boards.'];\nif (s.already_sent) p.push(s.already_sent + ' were already sent to you earlier.');\nif (s.duplicates) p.push(s.duplicates + ' were duplicates.');\nif (s.too_old) p.push(s.too_old + ' were older than 30 days.');\nif (s.too_senior) p.push(s.too_senior + ' asked for more experience than ' + ctx.experience + '.');\nif (s.wrong_location) p.push(s.wrong_location + ' were not in, or remote-friendly for, ' + ctx.location + '.');\nif (s.no_skill_match) p.push(s.no_skill_match + ' did not mention your skills or role keywords.');\nif (failed.length) p.push('These job sources could not be reached right now: ' + failed.join(', ') + '.');\nreturn [{ json: { no_jobs: true, reason_text: p.join(' ') } }];"
+      },
+      "id": "11111111-aaaa-4aaa-8aaa-000000000007",
+      "name": "Describe No Jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2416,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const sources = ['Fetch Remotive', 'Fetch Jobicy', 'Fetch Arbeitnow', 'Fetch The Muse', 'Read Tracker'];\nconst out = [];\nfor (const s of sources) {\n  let items = [];\n  try { items = $(s).all(); } catch (e) { items = []; }\n  for (const i of items) {\n    if (i.json && i.json.error) {\n      const e = i.json.error;\n      out.push({ json: { timestamp: new Date().toISOString(), source: s, error: typeof e === 'string' ? e : (e.message || JSON.stringify(e)) } });\n      break;\n    }\n  }\n}\nreturn out;"
+      },
+      "id": "a63df491-5c21-4803-a71f-9e7ed6e27f0f",
+      "name": "Collect Source Errors",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1968,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1aqDXySdE80sxX7xnu2b9YT5KmxpbaK5I8U7HLE8mou8",
+          "mode": "list",
+          "cachedResultName": "Ai job trackker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aqDXySdE80sxX7xnu2b9YT5KmxpbaK5I8U7HLE8mou8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Errors"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "68829d5a-1c54-4346-a17f-927f0b4257b5",
+      "name": "Log Source Errors",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2496,
+        192
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "dMm1fFYCttMKDwCq",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Job Search Form": {
+      "main": [
+        [
+          {
+            "node": "Get User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User": {
+      "main": [
+        [
+          {
+            "node": "Check Login",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Login": {
+      "main": [
+        [
+          {
+            "node": "Login OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Login OK?": {
+      "main": [
+        [
+          {
+            "node": "Save User",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wrong Password Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save User": {
+      "main": [
+        [
+          {
+            "node": "Extract Search Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Search Keywords": {
+      "main": [
+        [
+          {
+            "node": "Prepare Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keywords Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract Search Keywords",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keywords Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Extract Search Keywords",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Search": {
+      "main": [
+        [
+          {
+            "node": "Fetch Remotive",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Jobicy",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Arbeitnow",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch The Muse",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Tracker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Remotive": {
+      "main": [
+        [
+          {
+            "node": "Merge Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Jobicy": {
+      "main": [
+        [
+          {
+            "node": "Merge Sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Fetch Arbeitnow": {
+      "main": [
+        [
+          {
+            "node": "Merge Sources",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Fetch The Muse": {
+      "main": [
+        [
+          {
+            "node": "Merge Sources",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Read Tracker": {
+      "main": [
+        [
+          {
+            "node": "Merge Sources",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Merge Sources": {
+      "main": [
+        [
+          {
+            "node": "Clean Jobs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Collect Source Errors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Jobs": {
+      "main": [
+        [
+          {
+            "node": "Any Jobs Left?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Jobs Left?": {
+      "main": [
+        [
+          {
+            "node": "Score Job Match",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Describe No Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Job Match": {
+      "main": [
+        [
+          {
+            "node": "Combine Scores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scoring Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Score Job Match",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Score Job Match",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Scores": {
+      "main": [
+        [
+          {
+            "node": "Build Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Email": {
+      "main": [
+        [
+          {
+            "node": "No Matches?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Matches?": {
+      "main": [
+        [
+          {
+            "node": "Write No Jobs Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compose Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write No Jobs Message": {
+      "main": [
+        [
+          {
+            "node": "Format No Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write No Jobs Message",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format No Jobs": {
+      "main": [
+        [
+          {
+            "node": "Compose Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose Reply": {
+      "main": [
+        [
+          {
+            "node": "Send Job Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Job Email": {
+      "main": [
+        [
+          {
+            "node": "Save Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Result": {
+      "main": [
+        [
+          {
+            "node": "Show Results Page",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Tracker Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Tracker Rows": {
+      "main": [
+        [
+          {
+            "node": "Log to Tracker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Describe No Jobs": {
+      "main": [
+        [
+          {
+            "node": "No Matches?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Source Errors": {
+      "main": [
+        [
+          {
+            "node": "Log Source Errors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Kolkata",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "availableInMCP": false,
+    "redactCallerExecutions": true
+  },
+  "versionId": "881e6f7a-c305-4bc4-b0c4-edd3c4987183",
+  "meta": {
+    "instanceId": "feaf72f51fe1dea9c4a18432bff47ba2c53ec595f1366df15ceec65273ae639c"
+  },
+  "nodeGroups": [
+    {
+      "id": "616b0233-d4f0-4248-b6f0-f55ceb3a2b32",
+      "name": "Sign in",
+      "nodeIds": [
+        "11111111-aaaa-4aaa-8aaa-000000000001",
+        "11111111-aaaa-4aaa-8aaa-000000000002",
+        "11111111-aaaa-4aaa-8aaa-000000000003",
+        "11111111-aaaa-4aaa-8aaa-000000000004",
+        "11111111-aaaa-4aaa-8aaa-000000000005"
+      ],
+      "description": "Checks email and password against the users table, creating the account on first use"
+    },
+    {
+      "id": "5f50786a-cb8d-4485-a8e1-243babffa67d",
+      "name": "Interpret search request",
+      "nodeIds": [
+        "b23ee98b-d197-4b15-8c82-763bc865cccb",
+        "d8907432-6174-47d6-aeb3-d9d7c22a26a6",
+        "afa8e17d-7c06-43f4-9b92-6a35ffe7cf8a"
+      ],
+      "description": "Turns the form answers into search keywords and a skill list"
+    },
+    {
+      "id": "e4eb04ae-ee62-44ba-9e82-510a041ded6f",
+      "name": "Collect job listings",
+      "nodeIds": [
+        "54390023-6580-474e-ad0b-cec1aa0169dc",
+        "52cabab3-7f05-4503-85d2-fb88832ce2ac",
+        "29d3bb10-3fc5-4a06-8a62-5af1c0655c3e",
+        "0ae9d0ba-4be4-4b95-a4b1-71eec1610a80",
+        "bd2fe02d-763b-4dd1-a0ff-73428bc800e6",
+        "a4c63b95-db2b-4941-9961-ec4b1bebc817",
+        "bad958c3-518a-46c9-b3df-e9c9c9682da0"
+      ],
+      "description": "Calls four job APIs in parallel with retries, reads the tracker, merges results"
+    },
+    {
+      "id": "6845c18f-efb5-4f45-8156-4082d247cd19",
+      "name": "Score and rank jobs",
+      "nodeIds": [
+        "196bf6ba-0ab6-459c-b386-71cbd79b3cdd",
+        "cf9a85f2-f986-4d0f-9c09-d80b226c74c1",
+        "bfe44242-ce2c-45ef-b989-b8b5d64ac6ba",
+        "2605dd20-2096-4a3c-8d2a-fe1bd4371f22",
+        "34a6e5ce-42f9-470d-862c-38a30443f6a6"
+      ],
+      "description": "Scores fit with AI, keeps the top 10 at 50 or above, builds the HTML job list"
+    },
+    {
+      "id": "0410ffd6-dfb0-4cdc-8ea9-1c6fbedd8010",
+      "name": "Write reply",
+      "nodeIds": [
+        "11111111-aaaa-4aaa-8aaa-000000000008",
+        "11111111-aaaa-4aaa-8aaa-00000000000a",
+        "11111111-aaaa-4aaa-8aaa-000000000009",
+        "11111111-aaaa-4aaa-8aaa-00000000000b",
+        "11111111-aaaa-4aaa-8aaa-00000000000c"
+      ],
+      "description": "Uses the job list email, or an AI-written explanation when nothing matched"
+    },
+    {
+      "id": "66672903-4507-492c-b447-4e30e033935c",
+      "name": "Deliver and track",
+      "nodeIds": [
+        "8ddb0d1a-69bf-42a0-8a6f-abee457930b6",
+        "11111111-aaaa-4aaa-8aaa-00000000000d",
+        "11111111-aaaa-4aaa-8aaa-00000000000e",
+        "8b390d0b-9fd2-4b3b-87b8-5868d2225a57",
+        "b1a791b9-7d5a-4778-b93b-4ffa128f8501"
+      ],
+      "description": "Emails the reply, saves it for the website, shows the results page, logs jobs to the tracker"
+    }
+  ],
+  "id": "YA2XKxBhnppq3u7n",
+  "tags": []
+}
