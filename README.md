@@ -4,7 +4,7 @@
 
 **Live demo is in document**
 
-![Workflow overview](docs/screenshots/workflow-overview.png)
+![Workflow overview](workflow.png)
 
 ---
 
